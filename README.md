@@ -1,0 +1,622 @@
+# Jalz Table
+
+A flexible, native CSS Vue 3 table component with advanced features like filtering, sorting, pagination, and search. Built without Tailwind CSS for maximum compatibility and customizability.
+
+## ✨ Features
+
+- **Native CSS** - No dependency on Tailwind or other CSS frameworks
+- **Themeable** - 40+ CSS variables for easy customization
+- **Responsive** - Mobile-friendly design with touch support
+- **Search** - Built-in debounced search functionality
+- **Sort** - Column sorting with visual indicators
+- **Pagination** - Built-in pagination controls
+- **Filter** - 10+ flexible filter components
+- **Zero Dependencies** - Only requires Vue 3
+- **TypeScript** - Full TypeScript support with complete types
+- **Dark Mode** - Built-in dark theme support
+- **12 Filter Components** - Pre-built filters for common use cases
+
+## 📦 Installation
+
+### From npm
+
+```bash
+npm install jalz-table
+```
+
+### From GitHub (Local Development)
+
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/jalz-table.git
+cd jalz-table
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Build the library
+npm run build
+
+# Test the build
+npm run preview
+```
+
+## 🚀 Quick Start
+
+### 1. Basic Setup
+
+Install the package in your Vue 3 project:
+
+```bash
+npm install jalz-table
+```
+
+### 2. Import CSS
+
+In your main.ts or App.vue:
+
+```javascript
+// Import component styles (required)
+import 'jalz-table/dist/styles/variables.css'
+import 'jalz-table/dist/styles/base.css'
+```
+
+### 3. Use the Table Component
+
+```vue
+<template>
+  <Table
+    :columns="columns"
+    :rows="rows"
+    title="Users"
+    show-header
+    show-search
+    show-pagination
+    :total="100"
+    :current-page="1"
+    :per-page="10"
+  />
+</template>
+
+<script setup lang="ts">
+import { Table } from 'jalz-table'
+import 'jalz-table/dist/styles/variables.css'
+import 'jalz-table/dist/styles/base.css'
+
+const columns = [
+  { key: 'id', label: 'ID', sortable: true },
+  { key: 'name', label: 'Name', sortable: true },
+  { key: 'email', label: 'Email' },
+]
+
+const rows = [
+  { id: 1, name: 'John Doe', email: 'john@example.com' },
+  { id: 2, name: 'Jane Smith', email: 'jane@example.com' },
+]
+</script>
+```
+
+## 📚 Documentation
+
+For detailed documentation, see:
+
+- [**QUICKSTART.md**](./QUICKSTART.md) - 5-minute quick start guide
+- [**USAGE.md**](./USAGE.md) - Comprehensive usage guide with examples
+- [**API.md**](./API.md) - Complete API reference
+- [**RESOURCES.md**](./RESOURCES.md) - Learning paths and troubleshooting
+
+## 📖 Examples
+
+### Basic Usage
+
+```vue
+<template>
+  <Table
+    :columns="columns"
+    :rows="rows"
+    title="Users"
+    show-header
+    show-search
+    show-pagination
+    :show-pagination="true"
+    :total="100"
+    :current-page="1"
+    :per-page="10"
+  />
+</template>
+
+<script setup lang="ts">
+import { Table } from 'jalz-table';
+
+const columns = [
+  { key: 'id', label: 'ID', sortable: true },
+  { key: 'name', label: 'Name', sortable: true },
+  { key: 'email', label: 'Email' },
+  { key: 'role', label: 'Role' },
+];
+
+const rows = [
+  { id: 1, name: 'John Doe', email: 'john@example.com', role: 'Admin' },
+  { id: 2, name: 'Jane Smith', email: 'jane@example.com', role: 'User' },
+  // ... more rows
+];
+</script>
+
+<style>
+/* Import the CSS variables for theming */
+@import 'jalz-table/dist/styles/variables.css';
+@import 'jalz-table/dist/styles/base.css';
+</style>
+```
+
+## Props
+
+### Table Component
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `columns` | `TableColumn[]` | `[]` | Column definitions |
+| `rows` | `TableRow[]` | `[]` | Table data rows |
+| `title` | `string` | `''` | Table title |
+| `showHeader` | `boolean` | `true` | Show table header |
+| `showSearch` | `boolean` | `false` | Show search bar |
+| `searchPlaceholder` | `string` | `'Search...'` | Search input placeholder |
+| `showFilter` | `boolean` | `false` | Show filter controls |
+| `loading` | `boolean` | `false` | Show loading state |
+| `showPagination` | `boolean` | `false` | Show pagination |
+| `total` | `number` | `0` | Total number of records |
+| `currentPage` | `number` | `1` | Current page number |
+| `perPage` | `number` | `10` | Records per page |
+| `actions` | `TableAction[]` | `[]` | Row action buttons |
+| `actionButtons` | `TableAction[]` | `[]` | Header action buttons |
+| `sortBy` | `string` | `''` | Current sort field |
+| `sortOrder` | `'asc' \| 'desc'` | `'asc'` | Sort order |
+| `customClass` | `string` | `''` | Custom CSS class |
+| `striped` | `boolean` | `false` | Striped rows |
+| `hoverable` | `boolean` | `true` | Hover effect on rows |
+| `compact` | `boolean` | `false` | Compact spacing |
+
+### Column Definition
+
+```typescript
+interface TableColumn {
+  key: string;          // Data key
+  label: string;        // Display label
+  sortable?: boolean;   // Sortable column
+  class?: string;       // Custom column CSS class
+  type?: string;        // Column type ('text', 'date', 'boolean', etc.)
+}
+```
+
+### Row Action Definition
+
+```typescript
+interface TableAction {
+  id: string;           // Unique action ID
+  label: string;        // Display label
+  event: string;        // Event name to emit
+  icon?: string;        // Icon name
+  variant?: string;     // Button variant
+}
+```
+
+## Events
+
+| Event | Payload | Description |
+|-------|---------|-------------|
+| `search` | `string` | Fired when search query changes |
+| `filter` | `Filter[]` | Fired when filters change |
+| `sort` | `{ field: string, order: 'asc' \| 'desc' }` | Fired when sorting changes |
+| `page-change` | `number` | Fired when page changes |
+| `per-page-change` | `number` | Fired when items per page changes |
+| `row-click` | `TableRow` | Fired when row action is clicked |
+
+## Theming
+
+### CSS Variables
+
+All colors and spacing use CSS custom properties that can be overridden:
+
+```css
+:root {
+  /* Colors */
+  --color-primary: #AD5160;
+  --color-primary-light: #faeef0;
+  --color-primary-dark: #8d4150;
+
+  --color-bg: #ffffff;
+  --color-bg-secondary: #f9fafb;
+  --color-bg-tertiary: #f3f4f6;
+
+  --color-border: #e5e7eb;
+  --color-text: #1f2937;
+  --color-text-secondary: #6b7280;
+
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+
+  /* Border Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* Other... */
+}
+```
+
+### Dark Mode
+
+```css
+[data-theme="dark"] {
+  --color-bg: #1f2937;
+  --color-bg-secondary: #111827;
+  --color-text: #f3f4f6;
+  /* ... */
+}
+```
+
+## Examples
+
+### With Actions
+
+```vue
+<template>
+  <Table
+    :columns="columns"
+    :rows="rows"
+    :actions="[
+      { id: 'edit', label: 'Edit', event: 'edit-row', icon: 'pencil' },
+      { id: 'delete', label: 'Delete', event: 'delete-row', icon: 'trash' }
+    ]"
+    @edit-row="handleEdit"
+    @delete-row="handleDelete"
+  />
+</template>
+
+<script setup>
+const handleEdit = (row) => {
+  console.log('Edit:', row);
+};
+
+const handleDelete = (row) => {
+  console.log('Delete:', row);
+};
+</script>
+```
+
+### With Search and Sort
+
+```vue
+<template>
+  <Table
+    :columns="columns"
+    :rows="rows"
+    show-search
+    :sort-by="sortBy"
+    :sort-order="sortOrder"
+    @search="handleSearch"
+    @sort="handleSort"
+  />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+
+const sortBy = ref('');
+const sortOrder = ref('asc');
+
+const handleSearch = (query) => {
+  // Filter rows based on query
+};
+
+const handleSort = ({ field, order }) => {
+  sortBy.value = field;
+  sortOrder.value = order;
+  // Sort rows
+};
+</script>
+```
+
+### Complete Example with API
+
+```vue
+<template>
+  <Table
+    :columns="columns"
+    :rows="tableData"
+    :loading="loading"
+    :total="total"
+    :current-page="currentPage"
+    :per-page="perPage"
+    title="Users"
+    show-search
+    show-pagination
+    :actions="actions"
+    @search="search"
+    @page-change="changePage"
+    @per-page-change="changePerPage"
+    @edit-row="editRow"
+    @delete-row="deleteRow"
+  />
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
+import { Table } from 'jalz-table';
+
+const columns = [
+  { key: 'id', label: 'ID', sortable: true },
+  { key: 'name', label: 'Name', sortable: true },
+  { key: 'email', label: 'Email' },
+];
+
+const tableData = ref([]);
+const loading = ref(false);
+const total = ref(0);
+const currentPage = ref(1);
+const perPage = ref(10);
+
+const actions = [
+  { id: 'edit', label: 'Edit', event: 'edit-row', icon: 'pencil' },
+  { id: 'delete', label: 'Delete', event: 'delete-row', icon: 'trash' },
+];
+
+const fetchData = async (page = 1, query = '') => {
+  loading.value = true;
+  try {
+    const response = await fetch(
+      `/api/users?page=${page}&perPage=${perPage.value}&search=${query}`
+    );
+    const data = await response.json();
+    tableData.value = data.rows;
+    total.value = data.total;
+  } finally {
+    loading.value = false;
+  }
+};
+
+const search = (query) => {
+  currentPage.value = 1;
+  fetchData(1, query);
+};
+
+const changePage = (page) => {
+  currentPage.value = page;
+  fetchData(page);
+};
+
+const changePerPage = (per) => {
+  perPage.value = per;
+  currentPage.value = 1;
+  fetchData(1);
+};
+
+const editRow = (row) => {
+  // Handle edit
+  console.log('Edit:', row);
+};
+
+const deleteRow = (row) => {
+  // Handle delete
+  console.log('Delete:', row);
+};
+
+onMounted(() => {
+  fetchData();
+});
+</script>
+```
+
+## Components
+
+### Base Components
+
+All base components are available for use:
+
+```typescript
+import {
+  Button,
+  Icon,
+  Empty,
+  Pagination,
+  Toggle,
+} from 'jalz-table';
+```
+
+### Icon Component
+
+```vue
+<Icon icon="search" size="16" color="currentColor" />
+```
+
+Available icons: `search`, `filter`, `chevrondown`, `chevronup`, `x`, `plus`, `trash`, `pencil`, `eye`, `download`, `upload`, `save`, `elipsisvertical`, and more.
+
+### Button Component
+
+```vue
+<Button variant="primary" size="md" @click="handleClick">
+  Click Me
+</Button>
+```
+
+Variants: `primary`, `secondary`, `danger`, `success`, `warning`, `info`, `ghost`, `cancel`
+
+Sizes: `sm`, `md`, `lg`
+
+## Utilities
+
+Helper functions are available:
+
+```typescript
+import {
+  formatNumber,
+  formatDecimal,
+  formatDate,
+  debounce,
+  throttle,
+  isEmpty,
+  // ... more utilities
+} from 'jalz-table';
+```
+
+## 🔧 Development
+
+### Setup
+
+Clone the repository and install dependencies:
+
+```bash
+git clone https://github.com/yourusername/jalz-table.git
+cd jalz-table
+npm install
+```
+
+### Development Server
+
+Start the Vite development server with interactive demo:
+
+```bash
+npm run dev
+```
+
+This starts a local server at `http://localhost:5173` with a complete interactive demo showing:
+- Basic table functionality
+- All components (Button, Icon, Toggle, Pagination, etc.)
+- All filter components
+- Theming and dark mode
+- Complete documentation
+
+### Build
+
+Build the library for production:
+
+```bash
+npm run build
+```
+
+This generates:
+- `dist/index.js` - UMD bundle
+- `dist/index.es.js` - ES module
+- `dist/styles/` - CSS files
+- `dist/types/` - TypeScript declarations
+
+### Preview Build
+
+Test the production build locally:
+
+```bash
+npm run preview
+```
+
+### Type Checking
+
+Run TypeScript type checking:
+
+```bash
+npm run type-check
+```
+
+### Linting
+
+Check and fix code style:
+
+```bash
+npm run lint
+```
+
+## 📁 Project Structure
+
+```
+jalz-table/
+├── src/
+│   ├── components/
+│   │   ├── Table.vue              # Main table component
+│   │   ├── base/                  # Base components
+│   │   │   ├── Button.vue
+│   │   │   ├── Icon.vue
+│   │   │   ├── Empty.vue
+│   │   │   ├── Pagination.vue
+│   │   │   └── Toggle.vue
+│   │   └── filters/               # Filter components
+│   │       ├── SwitchFilter.vue
+│   │       ├── Select.vue
+│   │       ├── Currency.vue
+│   │       ├── Date.vue
+│   │       ├── DatePicker.vue
+│   │       ├── CustomText.vue
+│   │       ├── CustomNumber.vue
+│   │       ├── CustomDate.vue
+│   │       ├── FilterLabel.vue
+│   │       ├── FilterCustom.vue
+│   │       ├── EmailCampaign.vue
+│   │       ├── CampaignChild.vue
+│   │       └── index.ts
+│   ├── styles/
+│   │   ├── variables.css          # CSS custom properties
+│   │   └── base.css               # Global styles
+│   ├── types/
+│   │   └── index.ts               # TypeScript types
+│   ├── utils/
+│   │   └── helpers.ts             # Utility functions
+│   ├── App.vue                    # Demo app
+│   ├── main.ts                    # Entry point for dev
+│   └── index.ts                   # Library exports
+├── index.html                     # Dev server entry
+├── vite.config.ts
+├── tsconfig.json
+├── package.json
+└── README.md
+```
+
+## 🎨 Customization
+
+### CSS Variables
+
+Override default CSS variables in your global CSS:
+
+```css
+:root {
+  --color-primary: #your-color;
+  --spacing-md: 1.2rem;
+  --radius-lg: 1rem;
+  /* ... more variables */
+}
+```
+
+See [src/styles/variables.css](./src/styles/variables.css) for all available variables.
+
+### Dark Mode
+
+Enable dark mode by setting the `data-theme` attribute:
+
+```javascript
+document.documentElement.setAttribute('data-theme', 'dark')
+```
+
+Or with conditional rendering:
+
+```html
+<div :data-theme="isDarkMode ? 'dark' : null">
+  <!-- Your app here -->
+</div>
+```
+
+## 📝 License
+
+MIT - See [LICENSE](./LICENSE) for details
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## 💬 Support
+
+For issues and questions, please visit [GitHub Issues](https://github.com/yourusername/jalz-table/issues)
