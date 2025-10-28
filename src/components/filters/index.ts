@@ -11,3 +11,9 @@ export { default as FilterLabel } from './FilterLabel.vue';
 export { default as FilterCustom } from './FilterCustom.vue';
 export { default as EmailCampaignFilter } from './EmailCampaign.vue';
 export { default as CampaignChildFilter } from './CampaignChild.vue';
+// New Filter Components
+export { default as AmountFilter } from './Amount.vue';
+export { default as DayFilter } from './Day.vue';
+export { default as LikeFilter } from './Like.vue';
+export { default as SubmissionFilter } from './Submission.vue';
+export { default as CommentFilter } from './Comment.vue';

@@ -91,21 +91,43 @@
       </div>
     </div>
 
-    <!-- Active Filters Display -->
-    <div v-if="showFilter && activeFilters.length > 0" class="active-filters">
-      <div
-        v-for="(filter, index) in activeFilters"
-        :key="index"
-        class="filter-chip"
-      >
-        <span class="filter-chip-label">{{ filter.label }}</span>
-        <button
-          class="filter-chip-remove"
-          @click="removeFilter(index)"
-          aria-label="Remove filter"
+    <!-- Active Filters Display as Chips with Toggle -->
+    <div v-if="showFilter && activeFilters.length > 0" class="active-filters-wrapper">
+      <div class="active-filters-header">
+        <span class="active-filters-count">{{ activeFilters.length }} Active Filter{{ activeFilters.length !== 1 ? 's' : '' }}</span>
+      </div>
+      <div class="active-filters">
+        <div
+          v-for="(filter, index) in activeFilters"
+          :key="index"
+          class="filter-chip"
+          :class="{ 'filter-chip-disabled': !filter.enabled }"
         >
-          ✕
-        </button>
+          <!-- Filter Toggle -->
+          <button
+            class="filter-chip-toggle"
+            :title="`${filter.enabled ? 'Disable' : 'Enable'} filter`"
+            @click="toggleFilterEnabled(index)"
+          >
+            <span class="toggle-icon">{{ filter.enabled ? '✓' : '○' }}</span>
+          </button>
+
+          <!-- Filter Label and Value -->
+          <div class="filter-chip-content">
+            <span class="filter-chip-label">{{ filter.label }}</span>
+            <span class="filter-chip-value">{{ getFilterValueDisplay(filter) }}</span>
+          </div>
+
+          <!-- Remove Button -->
+          <button
+            class="filter-chip-remove"
+            @click="removeFilter(index)"
+            aria-label="Remove filter"
+            title="Remove filter"
+          >
+            ✕
+          </button>
+        </div>
       </div>
     </div>
 
@@ -326,6 +348,14 @@ export default defineComponent({
       type: Array as PropType<string[]>,
       default: () => [],
     },
+    enableAutoFetch: {
+      type: Boolean,
+      default: false,
+    },
+    onFetchData: {
+      type: Function as PropType<(filters: any[]) => void>,
+      default: null,
+    },
   },
   emits: [
     'search',
@@ -338,15 +368,21 @@ export default defineComponent({
   data() {
     return {
       searchQuery: '',
-      activeFilters: [] as Array<{ key: string; label: string; value: any }>,
+      activeFilters: [] as Array<{ key: string; label: string; value: any; type?: string; enabled?: boolean }>,
       isFilterPanelOpen: false,
       debouncedSearch: null as any,
+      debouncedFilterFetch: null as any,
       availableFilterTypes: [
         { id: 'text', label: 'Text', icon: 'search' },
         { id: 'number', label: 'Number', icon: 'filter' },
         { id: 'date', label: 'Date', icon: 'filter' },
         { id: 'select', label: 'Select', icon: 'filter' },
         { id: 'toggle', label: 'Toggle', icon: 'filter' },
+        { id: 'amount', label: 'Amount', icon: 'filter' },
+        { id: 'day', label: 'Day', icon: 'filter' },
+        { id: 'like', label: 'Like', icon: 'filter' },
+        { id: 'submission', label: 'Submission', icon: 'filter' },
+        { id: 'comment', label: 'Comment', icon: 'filter' },
       ] as Array<{ id: string; label: string; icon: string }>,
     };
   },
@@ -374,6 +410,10 @@ export default defineComponent({
     this.debouncedSearch = debounce(() => {
       this.$emit('search', this.searchQuery);
     }, 300);
+
+    this.debouncedFilterFetch = debounce(() => {
+      this.fetchDataWithFilters();
+    }, 500);
   },
   methods: {
     debounceSearch() {
@@ -388,6 +428,8 @@ export default defineComponent({
         key: `${filterType.id}_${Date.now()}`,
         label: filterType.label,
         value: null,
+        type: filterType.id,
+        enabled: true,
       };
       this.activeFilters.push(newFilter);
       this.$emit('filter', this.activeFilters);
@@ -432,10 +474,18 @@ export default defineComponent({
     removeFilter(index: number) {
       this.activeFilters.splice(index, 1);
       this.$emit('filter', this.activeFilters);
+      // Trigger fetch if auto-fetch is enabled
+      if (this.enableAutoFetch) {
+        this.debouncedFilterFetch();
+      }
     },
     clearFilters() {
       this.activeFilters = [];
       this.$emit('filter', this.activeFilters);
+      // Trigger fetch if auto-fetch is enabled
+      if (this.enableAutoFetch) {
+        this.debouncedFilterFetch();
+      }
     },
     getCellValue(row: TableRow, col: TableColumn): string {
       const value = row[col.key];
@@ -475,6 +525,45 @@ export default defineComponent({
         return 'sort-icon-active';
       }
       return 'sort-icon-inactive';
+    },
+    toggleFilterEnabled(index: number) {
+      if (this.activeFilters[index]) {
+        this.activeFilters[index].enabled = !this.activeFilters[index].enabled;
+        this.$emit('filter', this.activeFilters);
+        // Trigger fetch if auto-fetch is enabled
+        if (this.enableAutoFetch) {
+          this.debouncedFilterFetch();
+        }
+      }
+    },
+    getFilterValueDisplay(filter: any): string {
+      if (!filter.value) return '';
+
+      if (Array.isArray(filter.value)) {
+        return filter.value.join(', ');
+      }
+
+      if (typeof filter.value === 'object') {
+        // Handle complex filter objects (like, submission, comment, etc.)
+        if (filter.value.status) {
+          return `Status: ${filter.value.status}`;
+        }
+        if (filter.value.statuses) {
+          return `Statuses: ${filter.value.statuses.join(', ')}`;
+        }
+        if (filter.value.countOperator) {
+          return `Count ${filter.value.countOperator}: ${filter.value.count}`;
+        }
+        return JSON.stringify(filter.value).substring(0, 50);
+      }
+
+      return String(filter.value);
+    },
+    fetchDataWithFilters() {
+      if (this.onFetchData && typeof this.onFetchData === 'function') {
+        const enabledFilters = this.activeFilters.filter(f => f.enabled !== false);
+        this.onFetchData(enabledFilters);
+      }
     },
   },
 });
@@ -562,13 +651,31 @@ export default defineComponent({
 }
 
 /* Active Filters */
+.active-filters-wrapper {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-bg-secondary);
+}
+
+.active-filters-header {
+  margin-bottom: var(--spacing-md);
+}
+
+.active-filters-count {
+  display: inline-block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-primary);
+  color: white;
+  border-radius: var(--radius-md);
+}
+
 .active-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md) var(--spacing-lg);
-  border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-bg-secondary);
+  gap: var(--spacing-md);
 }
 
 .filter-chip {
@@ -580,10 +687,65 @@ export default defineComponent({
   color: white;
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
+  transition: all var(--transition-fast);
+  box-shadow: 0 2px 4px rgba(173, 81, 96, 0.2);
+}
+
+.filter-chip:hover {
+  box-shadow: 0 4px 8px rgba(173, 81, 96, 0.3);
+  transform: translateY(-1px);
+}
+
+.filter-chip-disabled {
+  opacity: 0.6;
+  background-color: var(--color-text-secondary);
+}
+
+.filter-chip-toggle {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  transition: all var(--transition-fast);
+}
+
+.filter-chip-toggle:hover {
+  transform: scale(1.2);
+}
+
+.toggle-icon {
+  display: inline-block;
+}
+
+.filter-chip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
 }
 
 .filter-chip-label {
   margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.filter-chip-value {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
 }
 
 .filter-chip-remove {
@@ -595,6 +757,12 @@ export default defineComponent({
   font-size: var(--font-size-sm);
   opacity: 0.8;
   transition: opacity var(--transition-fast);
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .filter-chip-remove:hover {
