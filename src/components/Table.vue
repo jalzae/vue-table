@@ -74,19 +74,109 @@
         <button class="filter-panel-close" @click="toggleFilterPanel">✕</button>
       </div>
       <div class="filter-panel-content">
-        <div class="filter-section">
+        <!-- Show filter type buttons if no filter is being edited -->
+        <div v-if="!editingFilterIndex && editingFilterIndex !== 0" class="filter-section">
           <p class="filter-info">Select a filter type to add filters to your data</p>
           <div class="filter-types">
             <button
               v-for="filterType in availableFilterTypes"
               :key="filterType.id"
               class="filter-type-btn"
-              @click="addFilterType(filterType)"
+              @click="startEditingFilter(filterType)"
             >
               <Icon :icon="filterType.icon" size="16" />
               <span>{{ filterType.label }}</span>
             </button>
           </div>
+        </div>
+
+        <!-- Show filter UI for selected type -->
+        <div v-if="editingFilterIndex !== null && editingFilterIndex !== undefined" class="filter-editor">
+          <div class="filter-editor-header">
+            <button class="filter-editor-back" @click="editingFilterIndex = null">
+              ← Back
+            </button>
+            <h4>{{ editingFilterLabel }}</h4>
+          </div>
+
+          <!-- Amount Filter -->
+          <AmountFilter
+            v-if="editingFilterType === 'amount'"
+            :initialMinAmount="editingFilterValue?.min"
+            :initialMaxAmount="editingFilterValue?.max"
+            @apply="applyFilterValue"
+          />
+
+          <!-- Day Filter -->
+          <DayFilter
+            v-else-if="editingFilterType === 'day'"
+            :initialDays="editingFilterValue"
+            @apply="applyFilterValue"
+          />
+
+          <!-- Like Filter -->
+          <LikeFilter
+            v-else-if="editingFilterType === 'like'"
+            :initialStatus="editingFilterValue?.status || 'any'"
+            :initialMinLikes="editingFilterValue?.minLikes || 0"
+            @apply="applyFilterValue"
+          />
+
+          <!-- Submission Filter -->
+          <SubmissionFilter
+            v-else-if="editingFilterType === 'submission'"
+            :initialStatuses="editingFilterValue?.statuses"
+            :initialFromDate="editingFilterValue?.fromDate"
+            :initialToDate="editingFilterValue?.toDate"
+            @apply="applyFilterValue"
+          />
+
+          <!-- Comment Filter -->
+          <CommentFilter
+            v-else-if="editingFilterType === 'comment'"
+            :initialCountOperator="editingFilterValue?.countOperator || 'gte'"
+            :initialCount="editingFilterValue?.count"
+            :initialText="editingFilterValue?.text"
+            :initialStatus="editingFilterValue?.status || 'all'"
+            @apply="applyFilterValue"
+          />
+
+          <!-- Text Filter -->
+          <TextFilter
+            v-else-if="editingFilterType === 'text'"
+            :initialValue="editingFilterValue || ''"
+            @apply="applyFilterValue"
+          />
+
+          <!-- Number Filter -->
+          <NumberFilter
+            v-else-if="editingFilterType === 'number'"
+            :initialOperator="editingFilterValue?.operator || 'equals'"
+            :initialValue="editingFilterValue?.value"
+            @apply="applyFilterValue"
+          />
+
+          <!-- Date Filter -->
+          <DateFilterComponent
+            v-else-if="editingFilterType === 'date'"
+            :initialFromDate="editingFilterValue?.fromDate || ''"
+            :initialToDate="editingFilterValue?.toDate || ''"
+            @apply="applyFilterValue"
+          />
+
+          <!-- Select Filter -->
+          <SelectFilter
+            v-else-if="editingFilterType === 'select'"
+            :initialValues="editingFilterValue || []"
+            @apply="applyFilterValue"
+          />
+
+          <!-- Toggle Filter -->
+          <ToggleFilter
+            v-else-if="editingFilterType === 'toggle'"
+            :initialValue="editingFilterValue || 'any'"
+            @apply="applyFilterValue"
+          />
         </div>
       </div>
     </div>
@@ -233,6 +323,18 @@ import Icon from './base/Icon.vue';
 import Empty from './base/Empty.vue';
 import Pagination from './base/Pagination.vue';
 import { debounce } from '../utils/helpers';
+// Import filter components - Basic types
+import TextFilter from './Filter/Text.vue';
+import NumberFilter from './Filter/Number.vue';
+import DateFilterComponent from './Filter/DateFilter.vue';
+import SelectFilter from './Filter/Select.vue';
+import ToggleFilter from './Filter/Toggle.vue';
+// Import filter components - Advanced types
+import AmountFilter from './Filter/Amount.vue';
+import DayFilter from './Filter/Day.vue';
+import LikeFilter from './Filter/Like.vue';
+import SubmissionFilter from './Filter/Submission.vue';
+import CommentFilter from './Filter/Comment.vue';
 
 interface TableColumn {
   key: string;
@@ -262,6 +364,16 @@ export default defineComponent({
     Icon,
     Empty,
     Pagination,
+    TextFilter,
+    NumberFilter,
+    DateFilterComponent,
+    SelectFilter,
+    ToggleFilter,
+    AmountFilter,
+    DayFilter,
+    LikeFilter,
+    SubmissionFilter,
+    CommentFilter,
   },
   props: {
     columns: {
@@ -372,17 +484,22 @@ export default defineComponent({
       isFilterPanelOpen: false,
       debouncedSearch: null as any,
       debouncedFilterFetch: null as any,
+      // Filter editing state
+      editingFilterIndex: null as number | null,
+      editingFilterType: '',
+      editingFilterLabel: '',
+      editingFilterValue: null as any,
       availableFilterTypes: [
         { id: 'text', label: 'Text', icon: 'search' },
         { id: 'number', label: 'Number', icon: 'filter' },
         { id: 'date', label: 'Date', icon: 'filter' },
         { id: 'select', label: 'Select', icon: 'filter' },
         { id: 'toggle', label: 'Toggle', icon: 'filter' },
-        { id: 'amount', label: 'Amount', icon: 'filter' },
-        { id: 'day', label: 'Day', icon: 'filter' },
-        { id: 'like', label: 'Like', icon: 'filter' },
-        { id: 'submission', label: 'Submission', icon: 'filter' },
-        { id: 'comment', label: 'Comment', icon: 'filter' },
+        { id: 'amount', label: 'Amount 💰', icon: 'filter' },
+        { id: 'day', label: 'Day 📅', icon: 'filter' },
+        { id: 'like', label: 'Like ❤️', icon: 'filter' },
+        { id: 'submission', label: 'Submission 📨', icon: 'filter' },
+        { id: 'comment', label: 'Comment 💬', icon: 'filter' },
       ] as Array<{ id: string; label: string; icon: string }>,
     };
   },
@@ -422,18 +539,48 @@ export default defineComponent({
     toggleFilterPanel() {
       this.isFilterPanelOpen = !this.isFilterPanelOpen;
     },
-    addFilterType(filterType: { id: string; label: string; icon: string }) {
-      // Add a new filter
-      const newFilter = {
-        key: `${filterType.id}_${Date.now()}`,
-        label: filterType.label,
-        value: null,
-        type: filterType.id,
-        enabled: true,
-      };
-      this.activeFilters.push(newFilter);
-      this.$emit('filter', this.activeFilters);
-      this.isFilterPanelOpen = false;
+    startEditingFilter(filterType: { id: string; label: string; icon: string }) {
+      // Start editing a new filter
+      this.editingFilterIndex = this.activeFilters.length; // Index for new filter
+      this.editingFilterType = filterType.id;
+      this.editingFilterLabel = filterType.label;
+      this.editingFilterValue = null;
+    },
+    applyFilterValue(value: any) {
+      // Apply the filter value when user clicks "Apply" in filter component
+      const filterIndex = this.editingFilterIndex;
+      const filterType = this.editingFilterType;
+      const filterLabel = this.editingFilterLabel;
+
+      if (filterIndex !== null && filterIndex !== undefined) {
+        if (filterIndex === this.activeFilters.length) {
+          // New filter
+          const newFilter = {
+            key: `${filterType}_${Date.now()}`,
+            label: filterLabel,
+            value: value,
+            type: filterType,
+            enabled: true,
+          };
+          this.activeFilters.push(newFilter);
+        } else {
+          // Existing filter - update value
+          this.activeFilters[filterIndex].value = value;
+        }
+
+        this.$emit('filter', this.activeFilters);
+
+        // Trigger fetch if auto-fetch is enabled
+        if (this.enableAutoFetch) {
+          this.debouncedFilterFetch();
+        }
+      }
+
+      // Reset editing state
+      this.editingFilterIndex = null;
+      this.editingFilterType = '';
+      this.editingFilterLabel = '';
+      this.editingFilterValue = null;
     },
     handleSort(column: TableColumn) {
       if (!column.sortable) return;
@@ -539,21 +686,78 @@ export default defineComponent({
     getFilterValueDisplay(filter: any): string {
       if (!filter.value) return '';
 
+      // Handle basic types
+      if (filter.type === 'text') {
+        return `Text: ${filter.value}`;
+      }
+
+      if (filter.type === 'number') {
+        if (typeof filter.value === 'object') {
+          return `${filter.value.operator}: ${filter.value.value}`;
+        }
+        return `Number: ${filter.value}`;
+      }
+
+      if (filter.type === 'date') {
+        if (typeof filter.value === 'object') {
+          return `Date: ${filter.value.fromDate} to ${filter.value.toDate}`;
+        }
+        return `Date: ${filter.value}`;
+      }
+
+      if (filter.type === 'select') {
+        if (Array.isArray(filter.value)) {
+          return `Selected: ${filter.value.join(', ')}`;
+        }
+        return `Select: ${filter.value}`;
+      }
+
+      if (filter.type === 'toggle') {
+        return `Toggle: ${filter.value === true ? 'Enabled' : filter.value === false ? 'Disabled' : 'Any'}`;
+      }
+
+      if (filter.type === 'amount') {
+        if (typeof filter.value === 'object') {
+          return `Amount: ${filter.value.min || '0'} - ${filter.value.max || '∞'}`;
+        }
+        return `Amount: ${filter.value}`;
+      }
+
+      if (filter.type === 'day') {
+        if (Array.isArray(filter.value)) {
+          return `Days: ${filter.value.join(', ')}`;
+        }
+        return `Days: ${filter.value}`;
+      }
+
+      if (filter.type === 'like') {
+        if (typeof filter.value === 'object') {
+          return `Likes: ${filter.value.status}, Min: ${filter.value.minLikes || 0}`;
+        }
+        return `Likes: ${filter.value}`;
+      }
+
+      if (filter.type === 'submission') {
+        if (typeof filter.value === 'object') {
+          return `Submission: ${filter.value.statuses?.join(', ') || 'All'}`;
+        }
+        return `Submission: ${filter.value}`;
+      }
+
+      if (filter.type === 'comment') {
+        if (typeof filter.value === 'object') {
+          return `Comments ${filter.value.countOperator}: ${filter.value.count}`;
+        }
+        return `Comments: ${filter.value}`;
+      }
+
+      // Fallback for array values
       if (Array.isArray(filter.value)) {
         return filter.value.join(', ');
       }
 
+      // Fallback for object values
       if (typeof filter.value === 'object') {
-        // Handle complex filter objects (like, submission, comment, etc.)
-        if (filter.value.status) {
-          return `Status: ${filter.value.status}`;
-        }
-        if (filter.value.statuses) {
-          return `Statuses: ${filter.value.statuses.join(', ')}`;
-        }
-        if (filter.value.countOperator) {
-          return `Count ${filter.value.countOperator}: ${filter.value.count}`;
-        }
         return JSON.stringify(filter.value).substring(0, 50);
       }
 
@@ -872,6 +1076,51 @@ export default defineComponent({
 
 .filter-type-btn:active {
   transform: scale(0.98);
+}
+
+/* Filter Editor */
+.filter-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  animation: slideDown 200ms ease-out;
+}
+
+.filter-editor-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.filter-editor-back {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-shrink: 0;
+}
+
+.filter-editor-back:hover {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+.filter-editor-header h4 {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  flex: 1;
 }
 
 /* Table Container */

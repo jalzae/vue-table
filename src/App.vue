@@ -62,10 +62,12 @@
           :actions="tableActions"
           :sort-by="sortBy"
           :sort-order="sortOrder"
+          enable-auto-fetch
           @search="handleSearch"
           @sort="handleSort"
           @page-change="currentPage = $event"
           @per-page-change="perPage = $event"
+          @filter="handleFilter"
           @edit-row="handleEdit"
           @delete-row="handleDelete"
           @add-new="handleAddNew"
@@ -447,6 +449,11 @@ const handleSort = ({ field, order }: { field: string; order: 'asc' | 'desc' }) 
   sortBy.value = field
   sortOrder.value = order
   currentPage.value = 1 // Reset to first page when sorting changes
+}
+
+const handleFilter = (filters: any) => {
+  console.log('Filters applied:', filters)
+  currentPage.value = 1 // Reset to first page when filters change
 }
 
 const handleEdit = (row: any) => {
