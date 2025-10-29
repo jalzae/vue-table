@@ -16,6 +16,8 @@ A flexible, native CSS Vue 3 table component with advanced features like filteri
 - **TypeScript** - Full TypeScript support with complete types
 - **Dark Mode** - Built-in dark theme support
 - **Advanced Filters** - Pre-built filters for common and advanced use cases
+- **Nuxt 3 Support** - Full Nuxt 3 module support with auto-imports
+- **Framework Agnostic** - Works with Vue 3, Nuxt 3, and other Vue-based frameworks
 
 ## 📦 Installation
 
@@ -24,6 +26,24 @@ A flexible, native CSS Vue 3 table component with advanced features like filteri
 ```bash
 npm install @jalzae/vue-table
 ```
+
+### For Nuxt 3
+
+```bash
+npm install @jalzae/vue-table
+```
+
+Then add to your `nuxt.config.ts`:
+
+```typescript
+export default defineNuxtConfig({
+  modules: [
+    '@jalzae/vue-table/nuxt'
+  ]
+})
+```
+
+The component will be auto-imported in your Nuxt app.
 
 ### From GitHub (Local Development)
 
@@ -47,7 +67,9 @@ npm run preview
 
 ## 🚀 Quick Start
 
-### 1. Basic Setup
+### Vue 3 Project
+
+#### 1. Basic Setup
 
 Install the package in your Vue 3 project:
 
@@ -55,7 +77,7 @@ Install the package in your Vue 3 project:
 npm install @jalzae/vue-table
 ```
 
-### 2. Import CSS
+#### 2. Import CSS
 
 In your main.ts or App.vue:
 
@@ -65,7 +87,7 @@ import '@jalzae/vue-table/dist/styles/variables.css'
 import '@jalzae/vue-table/dist/styles/base.css'
 ```
 
-### 3. Use the Table Component
+#### 3. Use the Table Component
 
 ```vue
 <template>
@@ -97,6 +119,100 @@ const rows = [
   { id: 1, name: 'John Doe', email: 'john@example.com' },
   { id: 2, name: 'Jane Smith', email: 'jane@example.com' },
 ]
+</script>
+```
+
+### Nuxt 3 Project
+
+#### 1. Install Package
+
+```bash
+npm install @jalzae/vue-table
+```
+
+#### 2. Configure Module
+
+Add the module to your `nuxt.config.ts`:
+
+```typescript
+export default defineNuxtConfig({
+  modules: [
+    '@jalzae/vue-table/nuxt'
+  ]
+})
+```
+
+#### 3. Use in Your Pages
+
+The `Table` component and CSS will be auto-imported. Just use it directly:
+
+```vue
+<template>
+  <div>
+    <Table
+      :columns="columns"
+      :rows="rows"
+      title="Users"
+      show-header
+      show-search
+      show-pagination
+      enable-auto-fetch
+      :total="total"
+      :current-page="currentPage"
+      :per-page="perPage"
+      @filter="handleFilters"
+      @search="handleSearch"
+      @page-change="handlePageChange"
+      @per-page-change="handlePerPageChange"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const columns = [
+  { key: 'id', label: 'ID', sortable: true },
+  { key: 'name', label: 'Name', sortable: true },
+  { key: 'email', label: 'Email' },
+]
+
+const rows = ref([])
+const total = ref(0)
+const currentPage = ref(1)
+const perPage = ref(10)
+
+const fetchData = async (page = 1) => {
+  const response = await fetch(`/api/users?page=${page}&perPage=${perPage.value}`)
+  const data = await response.json()
+  rows.value = data.rows
+  total.value = data.total
+}
+
+const handleSearch = (query: string) => {
+  currentPage.value = 1
+  // Implement search logic
+}
+
+const handleFilters = (filters: any[]) => {
+  currentPage.value = 1
+  // Implement filter logic
+}
+
+const handlePageChange = (page: number) => {
+  currentPage.value = page
+  fetchData(page)
+}
+
+const handlePerPageChange = (per: number) => {
+  perPage.value = per
+  currentPage.value = 1
+  fetchData(1)
+}
+
+onMounted(() => {
+  fetchData()
+})
 </script>
 ```
 
@@ -527,6 +643,31 @@ This starts a local server at `http://localhost:5173` with a complete interactiv
 - All filter components with edit capabilities
 - Theming and dark mode
 - Complete documentation
+
+### Nuxt 3 Integration
+
+To test with Nuxt 3, create a Nuxt project and link this package:
+
+```bash
+# In your Nuxt project
+npm install ../path-to-jalz-table
+
+# Or using npm link
+cd ../jalz-table
+npm link
+cd ../your-nuxt-project
+npm link @jalzae/vue-table
+```
+
+Then add to your `nuxt.config.ts`:
+
+```typescript
+export default defineNuxtConfig({
+  modules: [
+    '@jalzae/vue-table/nuxt'
+  ]
+})
+```
 
 ### Build
 
