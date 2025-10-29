@@ -1,4 +1,4 @@
-# Jalz Table
+# Vue Table
 
 A flexible, native CSS Vue 3 table component with advanced features like filtering, sorting, pagination, and search. Built without Tailwind CSS for maximum compatibility and customizability.
 
@@ -10,18 +10,19 @@ A flexible, native CSS Vue 3 table component with advanced features like filteri
 - **Search** - Built-in debounced search functionality
 - **Sort** - Column sorting with visual indicators
 - **Pagination** - Built-in pagination controls
-- **Filter** - 10+ flexible filter components
+- **Filter** - 10+ flexible filter components (Text, Number, Date, Select, Toggle, Amount, Day, Like, Submission, Comment)
+- **Editable Filters** - Click to edit any applied filter and reapply
 - **Zero Dependencies** - Only requires Vue 3
 - **TypeScript** - Full TypeScript support with complete types
 - **Dark Mode** - Built-in dark theme support
-- **12 Filter Components** - Pre-built filters for common use cases
+- **Advanced Filters** - Pre-built filters for common and advanced use cases
 
 ## 📦 Installation
 
 ### From npm
 
 ```bash
-npm install jalz-table
+npm install @jalzae/vue-table
 ```
 
 ### From GitHub (Local Development)
@@ -51,7 +52,7 @@ npm run preview
 Install the package in your Vue 3 project:
 
 ```bash
-npm install jalz-table
+npm install @jalzae/vue-table
 ```
 
 ### 2. Import CSS
@@ -60,8 +61,8 @@ In your main.ts or App.vue:
 
 ```javascript
 // Import component styles (required)
-import 'jalz-table/dist/styles/variables.css'
-import 'jalz-table/dist/styles/base.css'
+import '@jalzae/vue-table/dist/styles/variables.css'
+import '@jalzae/vue-table/dist/styles/base.css'
 ```
 
 ### 3. Use the Table Component
@@ -82,9 +83,9 @@ import 'jalz-table/dist/styles/base.css'
 </template>
 
 <script setup lang="ts">
-import { Table } from 'jalz-table'
-import 'jalz-table/dist/styles/variables.css'
-import 'jalz-table/dist/styles/base.css'
+import { Table } from '@jalzae/vue-table'
+import '@jalzae/vue-table/dist/styles/variables.css'
+import '@jalzae/vue-table/dist/styles/base.css'
 
 const columns = [
   { key: 'id', label: 'ID', sortable: true },
@@ -129,7 +130,7 @@ For detailed documentation, see:
 </template>
 
 <script setup lang="ts">
-import { Table } from 'jalz-table';
+import { Table } from '@jalzae/vue-table';
 
 const columns = [
   { key: 'id', label: 'ID', sortable: true },
@@ -147,8 +148,8 @@ const rows = [
 
 <style>
 /* Import the CSS variables for theming */
-@import 'jalz-table/dist/styles/variables.css';
-@import 'jalz-table/dist/styles/base.css';
+@import '@jalzae/vue-table/dist/styles/variables.css';
+@import '@jalzae/vue-table/dist/styles/base.css';
 </style>
 ```
 
@@ -178,6 +179,7 @@ const rows = [
 | `striped` | `boolean` | `false` | Striped rows |
 | `hoverable` | `boolean` | `true` | Hover effect on rows |
 | `compact` | `boolean` | `false` | Compact spacing |
+| `enableAutoFetch` | `boolean` | `false` | Auto-fetch when filters change |
 
 ### Column Definition
 
@@ -202,6 +204,29 @@ interface TableAction {
   variant?: string;     // Button variant
 }
 ```
+
+## Filter Components
+
+### Available Filters
+
+1. **Text Filter** - Simple text search
+2. **Number Filter** - Numeric comparison (equals, gt, lt, gte, lte)
+3. **Date Filter** - Date range selection
+4. **Select Filter** - Multi-select with search
+5. **Toggle Filter** - Boolean status (Enabled/Disabled/Any)
+6. **Amount Filter 💰** - Min/max amount range
+7. **Day Filter 📅** - Select days of the week
+8. **Like Filter ❤️** - Like/favorite status with count
+9. **Submission Filter 📨** - Status with date range
+10. **Comment Filter 💬** - Comment count with operators and text search
+
+### Using Filters
+
+All filters are clickable and editable:
+- Click any applied filter to edit its values
+- Modify and reapply without losing context
+- Toggle filters on/off with the enable/disable button
+- Remove filters with the X button
 
 ## Events
 
@@ -338,9 +363,12 @@ const handleSort = ({ field, order }) => {
     :per-page="perPage"
     title="Users"
     show-search
+    show-filter
     show-pagination
+    enable-auto-fetch
     :actions="actions"
     @search="search"
+    @filter="applyFilters"
     @page-change="changePage"
     @per-page-change="changePerPage"
     @edit-row="editRow"
@@ -350,7 +378,7 @@ const handleSort = ({ field, order }) => {
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { Table } from 'jalz-table';
+import { Table } from '@jalzae/vue-table';
 
 const columns = [
   { key: 'id', label: 'ID', sortable: true },
@@ -369,11 +397,11 @@ const actions = [
   { id: 'delete', label: 'Delete', event: 'delete-row', icon: 'trash' },
 ];
 
-const fetchData = async (page = 1, query = '') => {
+const fetchData = async (page = 1, query = '', filters = []) => {
   loading.value = true;
   try {
     const response = await fetch(
-      `/api/users?page=${page}&perPage=${perPage.value}&search=${query}`
+      `/api/users?page=${page}&perPage=${perPage.value}&search=${query}&filters=${JSON.stringify(filters)}`
     );
     const data = await response.json();
     tableData.value = data.rows;
@@ -386,6 +414,11 @@ const fetchData = async (page = 1, query = '') => {
 const search = (query) => {
   currentPage.value = 1;
   fetchData(1, query);
+};
+
+const applyFilters = (filters) => {
+  currentPage.value = 1;
+  fetchData(1, '', filters);
 };
 
 const changePage = (page) => {
@@ -423,12 +456,13 @@ All base components are available for use:
 
 ```typescript
 import {
+  Table,
   Button,
   Icon,
   Empty,
   Pagination,
   Toggle,
-} from 'jalz-table';
+} from '@jalzae/vue-table';
 ```
 
 ### Icon Component
@@ -464,7 +498,7 @@ import {
   throttle,
   isEmpty,
   // ... more utilities
-} from 'jalz-table';
+} from '@jalzae/vue-table';
 ```
 
 ## 🔧 Development
@@ -490,7 +524,7 @@ npm run dev
 This starts a local server at `http://localhost:5173` with a complete interactive demo showing:
 - Basic table functionality
 - All components (Button, Icon, Toggle, Pagination, etc.)
-- All filter components
+- All filter components with edit capabilities
 - Theming and dark mode
 - Complete documentation
 
@@ -545,20 +579,17 @@ jalz-table/
 │   │   │   ├── Empty.vue
 │   │   │   ├── Pagination.vue
 │   │   │   └── Toggle.vue
-│   │   └── filters/               # Filter components
-│   │       ├── SwitchFilter.vue
+│   │   └── Filter/                # Filter components
+│   │       ├── Text.vue
+│   │       ├── Number.vue
+│   │       ├── DateFilter.vue
 │   │       ├── Select.vue
-│   │       ├── Currency.vue
-│   │       ├── Date.vue
-│   │       ├── DatePicker.vue
-│   │       ├── CustomText.vue
-│   │       ├── CustomNumber.vue
-│   │       ├── CustomDate.vue
-│   │       ├── FilterLabel.vue
-│   │       ├── FilterCustom.vue
-│   │       ├── EmailCampaign.vue
-│   │       ├── CampaignChild.vue
-│   │       └── index.ts
+│   │       ├── Toggle.vue
+│   │       ├── Amount.vue
+│   │       ├── Day.vue
+│   │       ├── Like.vue
+│   │       ├── Submission.vue
+│   │       └── Comment.vue
 │   ├── styles/
 │   │   ├── variables.css          # CSS custom properties
 │   │   └── base.css               # Global styles

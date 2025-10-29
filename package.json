@@ -1,5 +1,5 @@
 {
-  "name": "jalz-table",
+  "name": "@jalzae/vue-table",
   "version": "1.0.0",
   "description": "A flexible, native CSS Vue 3 table component with advanced features like filtering, sorting, and pagination",
   "main": "dist/index.js",
@@ -14,8 +14,16 @@
       "require": "./dist/index.js",
       "types": "./dist/types/index.d.ts"
     },
+    "./nuxt": {
+      "import": "./dist/nuxt.es.js",
+      "require": "./dist/nuxt.js",
+      "types": "./dist/nuxt.d.ts"
+    },
     "./dist/styles/base.css": "./dist/styles/base.css",
     "./dist/styles/variables.css": "./dist/styles/variables.css"
+  },
+  "nuxt": {
+    "entry": "./dist/nuxt.es.js"
   },
   "scripts": {
     "dev": "vite",
@@ -41,11 +49,19 @@
     "vitest": "^0.34.0"
   },
   "peerDependencies": {
-    "vue": "^3.3.0"
+    "vue": "^3.3.0",
+    "nuxt": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "nuxt": {
+      "optional": true
+    }
   },
   "keywords": [
     "vue",
     "vue3",
+    "nuxt",
+    "nuxt3",
     "table",
     "data-table",
     "filter",
