@@ -93,7 +93,7 @@
         <!-- Show filter UI for selected type -->
         <div v-if="editingFilterIndex !== null && editingFilterIndex !== undefined" class="filter-editor">
           <div class="filter-editor-header">
-            <button class="filter-editor-back" @click="editingFilterIndex = null">
+            <button class="filter-editor-back" @click="() => { editingFilterIndex = null; editingFilterType = ''; editingFilterLabel = ''; editingFilterValue = null; }">
               ← Back
             </button>
             <h4>{{ editingFilterLabel }}</h4>
@@ -202,8 +202,8 @@
             <span class="toggle-icon">{{ filter.enabled ? '✓' : '○' }}</span>
           </button>
 
-          <!-- Filter Label and Value -->
-          <div class="filter-chip-content">
+          <!-- Filter Label and Value - Clickable to Edit -->
+          <div class="filter-chip-content" @click="editFilter(index)" :title="'Click to edit filter'">
             <span class="filter-chip-label">{{ filter.label }}</span>
             <span class="filter-chip-value">{{ getFilterValueDisplay(filter) }}</span>
           </div>
@@ -538,6 +538,13 @@ export default defineComponent({
     },
     toggleFilterPanel() {
       this.isFilterPanelOpen = !this.isFilterPanelOpen;
+      // Reset editing state when closing the panel
+      if (!this.isFilterPanelOpen) {
+        this.editingFilterIndex = null;
+        this.editingFilterType = '';
+        this.editingFilterLabel = '';
+        this.editingFilterValue = null;
+      }
     },
     startEditingFilter(filterType: { id: string; label: string; icon: string }) {
       // Start editing a new filter
@@ -545,6 +552,18 @@ export default defineComponent({
       this.editingFilterType = filterType.id;
       this.editingFilterLabel = filterType.label;
       this.editingFilterValue = null;
+      this.isFilterPanelOpen = true; // Open the filter panel
+    },
+    editFilter(index: number) {
+      // Edit an existing filter by opening the filter panel with current values
+      const filter = this.activeFilters[index];
+      if (!filter) return;
+
+      this.editingFilterIndex = index;
+      this.editingFilterType = filter.type;
+      this.editingFilterLabel = filter.label;
+      this.editingFilterValue = filter.value;
+      this.isFilterPanelOpen = true; // Open the filter panel
     },
     applyFilterValue(value: any) {
       // Apply the filter value when user clicks "Apply" in filter component
@@ -935,6 +954,13 @@ export default defineComponent({
   gap: 2px;
   flex: 1;
   min-width: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-chip-content:hover {
+  opacity: 0.8;
+  transform: scale(1.02);
 }
 
 .filter-chip-label {

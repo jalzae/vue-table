@@ -1,14 +1,9 @@
 <template>
-  <div class="w-96 bg-white rounded-lg shadow-lg p-4">
-    <div class="mb-4">
-      <label class="block text-sm font-semibold text-gray-700 mb-2">
-        Comment Count
-      </label>
-      <div class="flex gap-2">
-        <select
-          v-model="countOperator"
-          class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-gray-700"
-        >
+  <div class="comment-filter">
+    <div class="filter-field">
+      <label class="filter-label">💬 Comment Count</label>
+      <div class="count-control">
+        <select v-model="countOperator" class="filter-select">
           <option value="equals">Equals</option>
           <option value="gt">Greater than</option>
           <option value="lt">Less than</option>
@@ -23,7 +18,7 @@
           v-model.number="commentCount"
           min="0"
           placeholder="0"
-          class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-gray-700"
+          class="filter-input"
         />
 
         <template v-else>
@@ -32,76 +27,184 @@
             v-model.number="commentCountMin"
             min="0"
             placeholder="Min"
-            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-gray-700"
+            class="filter-input"
           />
           <input
             type="number"
             v-model.number="commentCountMax"
             min="0"
             placeholder="Max"
-            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-gray-700"
+            class="filter-input"
           />
         </template>
       </div>
     </div>
 
-    <div class="mb-4">
-      <label class="block text-sm font-semibold text-gray-700 mb-2">
-        Search Text (Optional)
-      </label>
+    <div class="filter-field">
+      <label class="filter-label">Search Text (Optional)</label>
       <input
         type="text"
         v-model="commentText"
         placeholder="Search in comments..."
-        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-gray-700"
+        class="filter-input"
       />
     </div>
 
-    <div class="mb-4">
-      <label class="block text-sm font-semibold text-gray-700 mb-3">
-        Comment Status
-      </label>
-      <div class="space-y-2">
-        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
+    <div class="filter-field">
+      <label class="filter-label">Comment Status</label>
+      <div class="radio-group">
+        <label class="radio-item">
           <input
             v-model="commentStatus"
             type="radio"
             value="all"
-            class="w-4 h-4 text-primary"
+            class="filter-radio"
           />
-          <span class="text-sm text-gray-700">All Comments</span>
+          <span>All Comments</span>
         </label>
-        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
+        <label class="radio-item">
           <input
             v-model="commentStatus"
             type="radio"
             value="approved"
-            class="w-4 h-4 text-primary"
+            class="filter-radio"
           />
-          <span class="text-sm text-gray-700">Approved Only</span>
+          <span>Approved Only</span>
         </label>
-        <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
+        <label class="radio-item">
           <input
             v-model="commentStatus"
             type="radio"
             value="pending"
-            class="w-4 h-4 text-primary"
+            class="filter-radio"
           />
-          <span class="text-sm text-gray-700">Pending Only</span>
+          <span>Pending Only</span>
         </label>
       </div>
     </div>
 
-    <div class="flex justify-end gap-2">
-      <button
-        @click="applyFilter"
-        class="bg-pink-100 text-[#AD5160] px-4 py-2 rounded-lg font-semibold hover:bg-pink-200"
-      >
-        Apply
+    <div class="filter-actions">
+      <button @click="applyFilter" class="btn-apply">
+        Apply Filter
       </button>
     </div>
   </div>
 </template>
+
+<style scoped>
+@import '../../styles/variables.css';
+
+.comment-filter {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  width: 100%;
+  max-width: 400px;
+}
+
+.filter-field {
+  margin-bottom: var(--spacing-md);
+}
+
+.filter-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--spacing-md);
+}
+
+.count-control {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.filter-select,
+.filter-input {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  transition: all var(--transition-fast);
+}
+
+.filter-select {
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.filter-input {
+  flex: 1;
+}
+
+.filter-select:focus,
+.filter-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(173, 81, 96, 0.1);
+}
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.radio-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border-radius: var(--radius-md);
+}
+
+.radio-item:hover {
+  background: var(--color-bg-secondary);
+}
+
+.radio-item span {
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.filter-radio {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.btn-apply {
+  padding: var(--spacing-sm) var(--spacing-lg);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: 0 2px 4px rgba(173, 81, 96, 0.2);
+}
+
+.btn-apply:hover {
+  box-shadow: 0 4px 8px rgba(173, 81, 96, 0.3);
+  transform: translateY(-2px);
+}
+</style>
 
 <script lang="ts">
 import { defineComponent } from "vue";
