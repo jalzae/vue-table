@@ -79,7 +79,7 @@
           <p class="filter-info">Select a filter type to add filters to your data</p>
           <div class="filter-types">
             <button
-              v-for="filterType in availableFilterTypes"
+              v-for="filterType in availableFilters"
               :key="filterType.id"
               class="filter-type-btn"
               @click="startEditingFilter(filterType)"
@@ -352,6 +352,12 @@ interface TableAction {
   variant?: string;
 }
 
+interface FilterType {
+  id: string;
+  label: string;
+  icon: string;
+}
+
 interface TableRow {
   id?: string | number;
   [key: string]: any;
@@ -468,6 +474,21 @@ export default defineComponent({
       type: Function as PropType<(filters: any[]) => void>,
       default: null,
     },
+    availableFilters: {
+      type: Array as PropType<FilterType[]>,
+      default: () => [
+        { id: 'text', label: 'Text', icon: 'search' },
+        { id: 'number', label: 'Number', icon: 'filter' },
+        { id: 'date', label: 'Date', icon: 'filter' },
+        { id: 'select', label: 'Select', icon: 'filter' },
+        { id: 'toggle', label: 'Toggle', icon: 'filter' },
+        { id: 'amount', label: 'Amount 💰', icon: 'filter' },
+        { id: 'day', label: 'Day 📅', icon: 'filter' },
+        { id: 'like', label: 'Like ❤️', icon: 'filter' },
+        { id: 'submission', label: 'Submission 📨', icon: 'filter' },
+        { id: 'comment', label: 'Comment 💬', icon: 'filter' },
+      ],
+    },
   },
   emits: [
     'search',
@@ -489,18 +510,6 @@ export default defineComponent({
       editingFilterType: '',
       editingFilterLabel: '',
       editingFilterValue: null as any,
-      availableFilterTypes: [
-        { id: 'text', label: 'Text', icon: 'search' },
-        { id: 'number', label: 'Number', icon: 'filter' },
-        { id: 'date', label: 'Date', icon: 'filter' },
-        { id: 'select', label: 'Select', icon: 'filter' },
-        { id: 'toggle', label: 'Toggle', icon: 'filter' },
-        { id: 'amount', label: 'Amount 💰', icon: 'filter' },
-        { id: 'day', label: 'Day 📅', icon: 'filter' },
-        { id: 'like', label: 'Like ❤️', icon: 'filter' },
-        { id: 'submission', label: 'Submission 📨', icon: 'filter' },
-        { id: 'comment', label: 'Comment 💬', icon: 'filter' },
-      ] as Array<{ id: string; label: string; icon: string }>,
     };
   },
   computed: {
